@@ -143,6 +143,15 @@ void update_display_fsm() {
    double angle_velocity;
 
    if (timer < DISPLAY_UPDATE_INTERVAL_TICKS) {
+      int updated = update_display(string_old_angle, string_new_angle,
+                  Y_OFFSET_ANGEL);
+      if (updated) {
+        return;
+      }
+      update_display(string_old_angle_velocity, string_new_angle_velocity,
+                  Y_OFFSET_ANGEL_VELOCITY);
+   }
+   else {
       angle = get_angle();
       angle_velocity = get_angle_velocity();
       array_copy(string_old_angle, string_new_angle);
@@ -154,14 +163,11 @@ void update_display_fsm() {
             angle_velocity);
       array_align(string_new_angle);
       array_align(string_new_angle_velocity);
+      timer = 0;
    }
-   else {
-      int updated = update_display(string_old_angle, string_new_angle,
-                  Y_OFFSET_ANGEL);
-      if (updated) {
-        return;
-      }
-      update_display(string_old_angle_velocity, string_new_angle_velocity,
-                  Y_OFFSET_ANGEL_VELOCITY);
+
+
+   if (timer < DISPLAY_UPDATE_INTERVAL_TICKS) {
+
    }
 }
