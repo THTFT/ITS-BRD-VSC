@@ -40,9 +40,11 @@ static void update_state_counter() {
    }
 }
 
-void update_state() {
+int update_state(uint32_t idr) {
    state_old = state_new;
+   set_channels(idr, &channel_a, &channel_b);
    set_state(channel_a, channel_b);
+   return state_old.state == state_new.state;
 }
 
 void calc_values() {
@@ -67,8 +69,10 @@ int get_state_counter_diff() {
 }
 
 void init_fsm() {
+   state_counter_old.timestamp = 0;
    state_counter_new = (state_counter){0, 0};
-   read_channels(&channel_a, &channel_b);
+   uint32_t idr = read_channels();
+   set_channels(idr,&channel_a,&channel_b);
    set_state(channel_a, channel_b);
    event_new = (event){IDLE, 0};
 }

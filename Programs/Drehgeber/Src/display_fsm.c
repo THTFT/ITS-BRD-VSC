@@ -25,36 +25,25 @@ Winkelgeschwindigkeit : XX.X     Grad/s
 #define TWO_DIGIT 10
 #define TEXT_ANGEL "Winkel                :  0000.0     Grad"
 #define TEXT_ANGEL_VELOCITY "Winkelgeschwindigkeit :  0000.0     Grad/s"
-#define DISPLAY_UPDATE_INTERVAL_TICKS 27000000
+#define DISPLAY_UPDATE_INTERVAL_TICKS 27000000 //27000000!
 
 static char string_new_angle[CHANGING_SYMBOLS + 1] = " 0000.0";
 static char string_old_angle[CHANGING_SYMBOLS + 1];
 static char string_new_angle_velocity[CHANGING_SYMBOLS + 1] = " 0000.0";
 static char string_old_angle_velocity[CHANGING_SYMBOLS + 1];
 static uint32_t timer;
+static double angle;
+static double angle_velocity;
 
-void init_display_fsm() {
-   lcdGotoXY(0, Y_OFFSET_ANGEL);
-   lcdPrintS(TEXT_ANGEL);
-   lcdGotoXY(0, Y_OFFSET_ANGEL_VELOCITY);
-   lcdPrintS(TEXT_ANGEL_VELOCITY);
-}
-
-static void array_copy(char *string_old, char *string_new) { // NOLINT
+static void init_string(char *string) {
    for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
-      string_old[i] = string_new[i];
+      string[i] = 0;
    }
 }
 
 static void array_shift_left(char *string) {
    for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
       string[i] = string[i + 1];
-   }
-}
-
-static void array_shift_right(char *string) {
-   for (int i = CHANGING_SYMBOLS - 1; i > 0; --i) {
-      string[i] = string[i - 1];
    }
 }
 
@@ -66,6 +55,19 @@ static char align_sign(char *string) {
       array_shift_left(string);
    }
    return sign;
+}
+
+static void array_copy(char *string_old, char *string_new) { // NOLINT
+   for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
+      string_old[i] = string_new[i];
+   }
+}
+
+
+static void array_shift_right(char *string) {
+   for (int i = CHANGING_SYMBOLS - 1; i > 0; --i) {
+      string[i] = string[i - 1];
+   }
 }
 
 // funktioniert nur mit arrays die so lang sind wie CHANING_SYMBOLS.
@@ -102,23 +104,35 @@ static void array_align(char *string) {
    string[0] = sign;
 }
 
-static int update_display2(char *string_old, char *string_new, // NOLINT
-                           int y_offset) { // NOLINT
-      if (string_new[superloop_counter] != string_old[superloop_counter]) {
-         lcdGotoXY(X_OFFSET + superloop_counter, y_offset);
-         lcdPrintC(string_new[superloop_counter]);
-         if(superloop_counter == CHANGING_SYMBOLS)
-         {
-            superloop_counter = 0;
-            timer = 0;
-         }
-      }
-   
-   return 0;
+static void update_display_values() {
+   angle = get_angle();
+   angle_velocity = get_angle_velocity();
+   array_copy(string_old_angle, string_new_angle);
+   array_copy(string_old_angle_velocity, string_new_angle_velocity);
+   init_string(string_new_angle);
+   init_string(string_new_angle_velocity);
+   snprintf(string_new_angle, CHANGING_SYMBOLS + 1, "%.1f", angle);
+   snprintf(string_new_angle_velocity, CHANGING_SYMBOLS + 1, "%.1f",
+            angle_velocity);
+   array_align(string_new_angle);
+   array_align(string_new_angle_velocity);
+   timer = 0;
 }
+
+void init_display_fsm() {
+   update_display_values();
+   lcdGotoXY(0, Y_OFFSET_ANGEL);
+   lcdPrintS(TEXT_ANGEL);
+   lcdGotoXY(0, Y_OFFSET_ANGEL_VELOCITY);
+   lcdPrintS(TEXT_ANGEL_VELOCITY);
+}
+
+
 
 static int update_display(char *string_old, char *string_new, // NOLINT
                            int y_offset) { // NOLINT
+
+
    for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
       if (string_new[i] != string_old[i]) {
          string_old[i] = string_new[i];
@@ -130,19 +144,15 @@ static int update_display(char *string_old, char *string_new, // NOLINT
    return 0;
 }
 
-static void init_string(char *string) {
-   for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
-      string[i] = 0;
-   }
-}
 
 // Die Auswertung ergaben eine Durchlaufzeit von: 30 mikros.
-void update_display_fsm() {
+void update_display_fsm(int is_new) {
    timer += get_time_diff();
-   double angle;
-   double angle_velocity;
 
-   if (timer < DISPLAY_UPDATE_INTERVAL_TICKS) {
+   if ((timer > DISPLAY_UPDATE_INTERVAL_TICKS) && (is_new)) {
+      update_display_values();
+   }
+   else {
       int updated = update_display(string_old_angle, string_new_angle,
                   Y_OFFSET_ANGEL);
       if (updated) {
@@ -151,23 +161,5 @@ void update_display_fsm() {
       update_display(string_old_angle_velocity, string_new_angle_velocity,
                   Y_OFFSET_ANGEL_VELOCITY);
    }
-   else {
-      angle = get_angle();
-      angle_velocity = get_angle_velocity();
-      array_copy(string_old_angle, string_new_angle);
-      array_copy(string_old_angle_velocity, string_new_angle_velocity);
-      init_string(string_new_angle);
-      init_string(string_new_angle_velocity);
-      snprintf(string_new_angle, CHANGING_SYMBOLS + 1, "%.1f", angle);
-      snprintf(string_new_angle_velocity, CHANGING_SYMBOLS + 1, "%.1f",
-            angle_velocity);
-      array_align(string_new_angle);
-      array_align(string_new_angle_velocity);
-      timer = 0;
-   }
-
-
-   if (timer < DISPLAY_UPDATE_INTERVAL_TICKS) {
-
-   }
 }
+

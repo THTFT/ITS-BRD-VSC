@@ -17,14 +17,15 @@
 #include "main.h"
 #include "timer.h"
 #include "timer_fsm.h"
+#include <stdint.h>
 
 #define BSRR_MASK_CLEAR_8 (1 << 16)
 static void init() {
-   initTimer();
    init_timer_fsm();
    init_display_fsm();
    init_fsm();
    init_angle();
+   initTimer();
 }
 
 int main(void) {
@@ -38,7 +39,7 @@ int main(void) {
    // SUPERLOOP
    // const int POLL_DELAY = 1000;
    while (1) {
-      
+      /*
       uint16_t idr2 = GPIOE->IDR;
       int result= idr2 & 0x1;
       if(result != 1) {
@@ -47,30 +48,39 @@ int main(void) {
       else {
          GPIOE->BSRR = BSRR_MASK_CLEAR_8;
       }
+      */
 
       // Eingabe - einlesen der Sensoren
-      if (read_s6()) {
-         init();
-         clear_leds();
-      }
+      uint32_t idr = read_channels();
+      uint32_t timer = getTimeStamp();
+
+
+      // Update der Zustände
       if (get_event() == STATE_ERROR) {
          set_led_error();
          continue;
       }
-      read_sensors();
 
-      // Update des Zustandes
-      update_timer();
-      update_state();
+      update_timer(timer);
+      int is_new = update_state(idr);
+      
 
       // Berechnung der neuen Werte fuer die Aktoren
       calc_values();
       update();
 
       // Ausgabe - treiben der Aktoren
-      update_display_fsm();
+      update_display_fsm(is_new);
       set_leds();
+
+      if (check_s6(idr)) {
+         init();
+         clear_leds();
+      }
    }
 }
 // 76,5 mikro
+
+
+// 1 000ms / 1,260ms = 793 * 0,3 = 238 Grad/s
 //  EOF

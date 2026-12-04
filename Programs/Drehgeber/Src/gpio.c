@@ -11,13 +11,18 @@
 #define MASK_PIN_6 (0x1U << 6)
 #define MASK_PIN_7 (0x1U << 7)
 #define MASK_BSRR_CLEAR (0xFFU << 16)
-#define MASK_BSRR_CLEAR_LEDS ((MASK_PIN_5 | MASK_PIN_6 | MASK_PIN_7) << 16)
+#define BSRR_CLEAR_OFFSET 16
+#define MASK_BSRR_CLEAR_LEDS ((MASK_PIN_5 | MASK_PIN_6 | MASK_PIN_7) << BSRR_CLEAR_OFFSET)
 
 static int buffer_counter = 0;
 static int buffer_direction = 0;
 
-void read_channels(int *channel_a, int *channel_b) {
+uint32_t read_channels() {
    uint32_t idr = GPIOF->IDR;
+   return idr;
+}
+
+void set_channels(uint32_t idr, int *channel_a, int *channel_b) {
    *channel_a = idr & MASK_PIN_0;          // NOLINT
    *channel_b = ((idr & MASK_PIN_1) >> 1); // NOLINT
 }
@@ -28,9 +33,15 @@ static void set_leds_event(int counter) {
    GPIOD->BSRR = (uint32_t)counter;
 }
 
-static void set_led_forwards() { GPIOE->BSRR = MASK_PIN_7; }
+static void set_led_forwards() {
+   GPIOE->BSRR = MASK_PIN_6 << BSRR_CLEAR_OFFSET;
+   GPIOE->BSRR = MASK_PIN_7;
+}
 
-static void set_led_backwards() { GPIOE->BSRR = MASK_PIN_6; }
+static void set_led_backwards() {
+   GPIOE->BSRR = MASK_PIN_7 << BSRR_CLEAR_OFFSET;
+   GPIOE->BSRR = MASK_PIN_6;
+}
 
 static void set_leds_direction(int direction) {
    if (direction == FORWARDS) {
@@ -40,7 +51,11 @@ static void set_leds_direction(int direction) {
    }
 }
 
-void set_led_error() { GPIOE->BSRR = MASK_PIN_5; }
+void set_led_error() {
+   GPIOE->BSRR = MASK_PIN_6 << BSRR_CLEAR_OFFSET;
+   GPIOE->BSRR = MASK_PIN_7 << BSRR_CLEAR_OFFSET;
+   GPIOE->BSRR = MASK_PIN_5;
+}
 
 void set_leds() {
    int counter = get_state_counter();
@@ -55,8 +70,7 @@ void set_leds() {
    }
 }
 
-uint32_t read_s6() {
-   uint32_t idr = GPIOF->IDR;
+uint32_t check_s6(uint32_t idr) {
    return ((~idr & MASK_PIN_6) >> 6); // NOLINT
 }
 

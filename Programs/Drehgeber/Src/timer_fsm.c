@@ -8,9 +8,9 @@ static uint32_t time_old;
 
 void init_timer_fsm() { timer_fsm = 0; }
 
-void update_timer() {
+void update_timer(uint32_t timer) {
    time_old = time_new;
-   time_new = getTimeStamp();
+   time_new = timer;
    timer_fsm += (time_new - time_old);
 }
 

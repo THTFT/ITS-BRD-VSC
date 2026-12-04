@@ -2,6 +2,7 @@
 #include "fsm.h"
 #include "timer_fsm.h"
 #include <stdint.h>
+#include <math.h>
 
 #define DEGREES_PER_EVENT (0.3)
 #define ONE_SECOND 90000000
@@ -13,11 +14,8 @@ static uint32_t timer;
 
 static int update_angle() {
    int error_code = 0;
-   angle = DEGREES_PER_EVENT * get_state_counter();
-   if ((angle > MEASURING_RANGE) || (angle < (-MEASURING_RANGE))) {
-      error_code = STATE_ERROR;
-   }
-   return error_code;
+   angle = fmod(DEGREES_PER_EVENT * get_state_counter(), MEASURING_RANGE);
+   return 0;
 }
 
 static void update_angle_velocity() {
@@ -27,15 +25,14 @@ static void update_angle_velocity() {
 
 int update() {
    timer += get_time_diff();
-   // if (timer < DISPLAY_UPDATE_INTERVAL_TICKS) {
-   //    return 0;
-   // }
    if ((timer > IDLE_TIMEOUT_TICKS) && (get_event() == IDLE)) {
       angle_velocity = 0;
       return 0;
    }
+   if (get_event() != IDLE) {
+      timer = 0;
+   }
    update_angle_velocity();
-   timer = 0;
    return update_angle();
 }
 
