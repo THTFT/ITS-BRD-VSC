@@ -5,8 +5,11 @@
         },
         "Programs/Drehgeber/Drehgeber": {
             "activeTargetType": "ITSboard"
+        },
+        "Programs/DrehgeberV2/DrehgeberV2": {
+            "activeTargetType": "ITSboard"
         }
     },
-    "activeSolution": "../Programs/Drehgeber/Drehgeber.csolution.yml",
+    "activeSolution": "../Programs/DrehgeberV2/DrehgeberV2.csolution.yml",
     "activeTarget": "ITSboard"
 }
