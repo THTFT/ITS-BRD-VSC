@@ -174,6 +174,7 @@ project:
     - group: Program/User/Inc
       files:
         - file: ../../ITS_BRD_LIB/Inc/lcd.h
+        - file: Inc/alu.h
         - file: Inc/fsm.h
         - file: Inc/gpio.h
         - file: Inc/timer_drehgeber.h
@@ -182,7 +183,8 @@ project:
     # Benutzerdefinierte Programmdateien
     - group: Program/User/Src
       files:
-        - file: Src/fsm.h
+        - file: Src/alu.c
+        - file: Src/fsm.c
         - file: Src/gpio.c
         - file: Src/main.c
         - file: Src/timer_drehgeber.c

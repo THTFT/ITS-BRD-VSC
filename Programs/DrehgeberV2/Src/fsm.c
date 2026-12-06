@@ -38,10 +38,9 @@ int update_event() {
 }
 
 void update_phase_counter(int event) {
-    if (event == IDLE) {
-        return;
+    if (event != IDLE) {
+        phase_counter = (value_ddc) {(phase_counter.value += event), get_timestamp()};
     }
-    phase_counter = (value_ddc) {(phase_counter.value += event), get_timestamp()};
 }
 
 void init_fsm() {

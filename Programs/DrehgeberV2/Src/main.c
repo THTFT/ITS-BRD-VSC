@@ -14,8 +14,10 @@
 #include "lcd.h"
 #include "stm32f4xx_hal.h"
 #include <stdint.h>
+#include <stdio.h>
 
 // Imports Drehgeber
+#include "alu.h"
 #include "fsm.h"
 #include "gpio.h"
 #include "timer.h"
@@ -28,6 +30,7 @@ static void init_drehgeber() {
    init_fsm();
    init_gpio();
    init_timer_drehgeber();
+   init_alu();
 
    update_inputs(idr);
    update_phase();
@@ -54,7 +57,7 @@ int main(void) {
    // SUPERLOOP
    while (1) {
       
-      // toggle_d16();
+      toggle_d16();
       
       // Eingabe - einlesen der Sensoren
       uint32_t idr = read_idr();
@@ -70,18 +73,26 @@ int main(void) {
       update_inputs(idr);
 
       update_phase();
-      int event = update_event();
-      update_phase_counter(event);
+      int event_value = update_event();
+      update_phase_counter(event_value);
 
       // Fehlerüberprüfung
-      if (event == EVENT_ERROR) {
+      if (event_value == EVENT_ERROR) {
          update_error_led();
          continue;
       }
 
       // Berechnung der neuen Werte fuer die Aktoren
 
-
+      // Überprüfung 3s bewusst weggelassen: angle kann ruhig immer berechnet werden, die velocity sollte nach 3 Sekunden auf 0 gerundet werden bei der Ausgabe.
+      double angle = update_angle(get_phase_counter_value());
+      double angle_velocity = update_angle_velocity(get_phase_counter_value(), get_phase_counter_timestamp());
+      char string[20];
+      snprintf(string, 20, "%.1f", angle);
+      printf(string);
+      snprintf(string, 20, "%.1f", angle_velocity);
+      printf(string);
+      // Ausgabe - treiben der Aktoren
    }
 }
 

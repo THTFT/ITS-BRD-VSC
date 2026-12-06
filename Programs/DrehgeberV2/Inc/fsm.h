@@ -43,10 +43,21 @@ void update_phase_counter(int event);
 
 /*
  ****************************************************************************************
- * @brief:  Initialisiert alle Parameter dieses Moduls auf Anfang.
+ * @brief:  Liefert den aktuellen Wert des Phasenzählers.
  *
- * @return: void
+ * @return: Der Wert des Phasenzählers.
  ****************************************************************************************/
+int get_phase_counter_value();
+
+/*
+ ****************************************************************************************
+ * @brief:  Liefert den aktuellen Zeitstempel des Phasenzählers.
+ *
+ * @return: Der Zeitstempel des Phasenzählers.
+ ****************************************************************************************/
+uint64_t get_phase_counter_timestamp();
+
+
 void init_fsm();
 
 #endif
