@@ -5,9 +5,9 @@ static uint64_t timer;
 static uint32_t time;
 static uint32_t time_buffer;
 
-void update_timer_drehgeber(uint32_t timer) {
+void update_timer_drehgeber(uint32_t timer_board) {
    time_buffer = time;
-   time = timer;
+   time = timer_board;
    timer += (time - time_buffer);
 }
 

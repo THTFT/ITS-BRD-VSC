@@ -32,7 +32,7 @@ uint32_t read_idr() {
 void update_inputs(uint32_t idr) {
    channel_a = idr & MASK_PIN_0;
    channel_b = ((idr & MASK_PIN_1) >> 1);
-   s6 = ((~idr & MASK_PIN_6) >> 6); // NOLINT
+   s6 = ((idr & MASK_PIN_6) >> 6); // NOLINT
 }
 
 uint32_t get_channel_a() { return channel_a; }

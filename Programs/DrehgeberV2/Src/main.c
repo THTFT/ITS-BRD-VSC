@@ -27,7 +27,6 @@
 static void init_drehgeber() {
    // Initiale Messung am Anfang
    uint32_t idr = read_idr();
-
    init_fsm();
    init_gpio();
    init_timer_drehgeber();
@@ -52,6 +51,7 @@ int main(void) {
    initITSboard();
    GUI_init(DEFAULT_BRIGHTNESS);
    TP_Init(false);
+   initTimer();
 
    // Initialisierung des Drehgebers
    init_drehgeber();

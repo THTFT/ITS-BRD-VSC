@@ -21,64 +21,6 @@ static char string_angle_buffer[CHANGING_SYMBOLS+1];
 static char string_angle_velocity[CHANGING_SYMBOLS+1] = " 0000.0";
 static char string_angle_velocity_buffer[CHANGING_SYMBOLS+1];
 
-static int count_shifts(char *string) { // NOLINT
-   int counter = 0;
-   for (int i = (CHANGING_SYMBOLS - 1); i >= 0; --i) {
-      if (string[i] == '.') {
-         break;
-      }
-      counter++;
-   }
-   return counter - 1;
-}
-
-static void array_shift_right(char *string) {
-   for (int i = CHANGING_SYMBOLS - 1; i > 0; --i) {
-      string[i] = string[i - 1];
-   }
-}
-
-static void array_shift_left(char *string) {
-   for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
-      string[i] = string[i + 1];
-   }
-}
-
-static char align_sign(char *string) {
-   char sign = ' ';
-   if (string[0] == '-') {
-      sign = '-';
-      // string[0] = '0';
-      array_shift_left(string);
-   }
-   return sign;
-}
-
-static void array_align(char *string) {
-   char sign = ' ';
-   int shift_counter = 0;
-
-   sign = align_sign(string);
-
-   shift_counter = count_shifts(string);
-
-   // shift array
-   int count_doku = 0;
-   while (shift_counter > 0) {
-      array_shift_right(string);
-      string[count_doku] = '0';
-      --shift_counter;
-      ++count_doku;
-   }
-
-   string[0] = sign;
-}
-
-static void init_string(char *string) {
-   for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
-      string[i] = 0;
-   }
-}
 
 static void array_copy(char *string_old, char *string_new) { // NOLINT
    for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
@@ -89,12 +31,8 @@ static void array_copy(char *string_old, char *string_new) { // NOLINT
 static void update_display_values(double angle, double angle_velocity) {
     array_copy(string_angle_buffer, string_angle);
     array_copy(string_angle_velocity_buffer, string_angle_velocity);
-    init_string(string_angle);
-    init_string(string_angle_velocity);
-    snprintf(string_angle, (CHANGING_SYMBOLS + 1), "%.1f", angle);
-    snprintf(string_angle_velocity, (CHANGING_SYMBOLS + 1), "%.1f", angle_velocity);
-    array_align(string_angle);
-    array_align(string_angle_velocity);
+    snprintf(string_angle, (CHANGING_SYMBOLS + 1), "% 07.1f", angle);
+    snprintf(string_angle_velocity, (CHANGING_SYMBOLS + 1), "% 07.1f", angle_velocity);
 }
 
 static bool update_display(char* string, char* string_buffer, int y_offset) {
@@ -110,12 +48,12 @@ static bool update_display(char* string, char* string_buffer, int y_offset) {
 
 void update_display_drehgeber(double angle, double angle_velocity, uint64_t timer) {
     if ((timer % TICKS_PER_300_MILLI_SEC) < modulo_buffer) {
-        modulo_buffer = (uint32_t)(timer % TICKS_PER_300_MILLI_SEC);
         update_display_values(angle, angle_velocity);
     }
     if (!update_display(string_angle, string_angle_buffer, Y_OFFSET_ANGLE)) {
         update_display(string_angle_velocity, string_angle_velocity_buffer, Y_OFFSET_ANGLE_VELOCITY);
     }
+    modulo_buffer = (uint32_t)(timer % TICKS_PER_300_MILLI_SEC);
     ++counter;
 }
 
