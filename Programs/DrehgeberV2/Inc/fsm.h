@@ -10,7 +10,10 @@
 
 #include <stdint.h>
 
-#define EVENT_ERROR (67)
+#define BACKWARDS (-1)
+#define IDLE 0
+#define FORWARDS 1
+#define EVENT_ERROR 67
 
 typedef struct {
    int value;

@@ -60,6 +60,14 @@ void update_error_led();
 
 /*
  ****************************************************************************************
+ * @brief:  Setzt die LEDs für die Richtung und den Phasenzähler.
+ *
+ * @return: void
+ ****************************************************************************************/
+void set_leds(int event_value, int phase_counter_value);
+
+/*
+ ****************************************************************************************
  * @brief:  Initialisiert alle Parameter dieses Moduls auf Anfang.
  *
  * @return: void

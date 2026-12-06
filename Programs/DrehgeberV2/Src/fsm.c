@@ -8,11 +8,6 @@
 #define PHASE_C 2
 #define PHASE_D 3
 
-#define BACKWARDS (-1)
-#define IDLE 0
-#define FORWARDS 1
-
-
 static value_ddc phase;
 static value_ddc phase_buffer;
 

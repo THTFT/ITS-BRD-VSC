@@ -111,7 +111,7 @@ static void update_display_values() {
    array_copy(string_old_angle_velocity, string_new_angle_velocity);
    init_string(string_new_angle);
    init_string(string_new_angle_velocity);
-   snprintf(string_new_angle, CHANGING_SYMBOLS + 1, "%.1f", angle);
+   snprintf(string_new_angle, CHANGING_SYMBOLS + 1,  , angle);
    snprintf(string_new_angle_velocity, CHANGING_SYMBOLS + 1, "%.1f",
             angle_velocity);
    array_align(string_new_angle);
@@ -131,8 +131,6 @@ void init_display_fsm() {
 
 static int update_display(char *string_old, char *string_new, // NOLINT
                            int y_offset) { // NOLINT
-
-
    for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
       if (string_new[i] != string_old[i]) {
          string_old[i] = string_new[i];

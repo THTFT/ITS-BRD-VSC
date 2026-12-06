@@ -5,6 +5,9 @@
  * @brief Header file of alu module.
  */
 
+#ifndef ALU_H
+#define ALU_H
+
 #include <stdint.h>
 
 /*
@@ -35,3 +38,5 @@ double update_angle_velocity(int phase_counter_value, uint64_t phase_counter_tim
  * @return: void
  ****************************************************************************************/
 void init_alu();
+
+#endif

@@ -10,6 +10,7 @@
 // Imports ITSBoard
 #include "LCD_GUI.h"
 #include "LCD_Touch.h"
+#include "display_drehgeber.h"
 #include "init.h"
 #include "lcd.h"
 #include "stm32f4xx_hal.h"
@@ -31,6 +32,7 @@ static void init_drehgeber() {
    init_gpio();
    init_timer_drehgeber();
    init_alu();
+   init_display_drehgeber();
 
    update_inputs(idr);
    update_phase();
@@ -87,12 +89,10 @@ int main(void) {
       // Überprüfung 3s bewusst weggelassen: angle kann ruhig immer berechnet werden, die velocity sollte nach 3 Sekunden auf 0 gerundet werden bei der Ausgabe.
       double angle = update_angle(get_phase_counter_value());
       double angle_velocity = update_angle_velocity(get_phase_counter_value(), get_phase_counter_timestamp());
-      char string[20];
-      snprintf(string, 20, "%.1f", angle);
-      printf(string);
-      snprintf(string, 20, "%.1f", angle_velocity);
-      printf(string);
+      
       // Ausgabe - treiben der Aktoren
+      update_display_drehgeber(angle, angle_velocity, get_phase_counter_timestamp());
+      set_leds(event_value, get_phase_counter_value());
    }
 }
 
