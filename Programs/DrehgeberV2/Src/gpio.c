@@ -32,6 +32,8 @@ uint32_t get_channel_a() { return channel_a; }
 
 uint32_t get_channel_b() { return channel_b; }
 
+uint32_t get_s6() { return s6; }
+
 void update_error_led() {
    GPIOE->BSRR = MASK_PIN_5;
 }

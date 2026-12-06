@@ -43,6 +43,10 @@ void update_phase_counter(int event) {
     }
 }
 
+int get_phase_counter_value() { return phase_counter.value; }
+
+uint64_t get_phase_counter_timestamp() { return phase_counter.timestamp; }
+
 void init_fsm() {
     event_now = (value_ddc) {IDLE, 0};
     phase_counter = (value_ddc) {0, 0};
