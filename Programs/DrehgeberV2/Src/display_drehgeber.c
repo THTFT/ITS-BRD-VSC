@@ -18,6 +18,7 @@ static double angle_velocity_buffer;
 static uint32_t angle_velocity_buffer_counter;
 static uint32_t modulo_buffer;
 static uint32_t counter;
+static uint64_t timer_buffer;
 static char string_angle[CHANGING_SYMBOLS+1] = " 0000.0";
 static char string_angle_buffer[CHANGING_SYMBOLS+1];
 static char string_angle_velocity[CHANGING_SYMBOLS+1] = " 0000.0";
@@ -38,7 +39,7 @@ static void update_display_values(double angle, double angle_velocity) {
 }
 
 static bool update_display(char* string, char* string_buffer, int y_offset) {
-    int index = counter % CHANGING_SYMBOLS;
+    uint32_t index = counter % CHANGING_SYMBOLS;
     if (string[index] != string_buffer[index]) {
         string_buffer[index] = string[index];
         lcdGotoXY((X_OFFSET+index), y_offset);
@@ -55,8 +56,12 @@ void update_display_drehgeber(double angle, double angle_velocity, uint64_t time
          angle_velocity_buffer = 0;
          angle_velocity_buffer_counter = 0;
     }
-    angle_velocity_buffer += angle_velocity;
-    ++angle_velocity_buffer_counter;
+    // Nur bei neuer Winkelgeschwindigkeit ausführen
+    if (timer != timer_buffer) {
+      angle_velocity_buffer += angle_velocity;
+      ++angle_velocity_buffer_counter;
+      timer_buffer = timer;
+    }
 
     if (!update_display(string_angle, string_angle_buffer, Y_OFFSET_ANGLE)) {
         update_display(string_angle_velocity, string_angle_velocity_buffer, Y_OFFSET_ANGLE_VELOCITY);
@@ -70,6 +75,7 @@ void init_display_drehgeber() {
     counter = 0;
     angle_velocity_buffer = 0;
     angle_velocity_buffer_counter = 0;
+    timer_buffer = 0;
     lcdGotoXY(0, Y_OFFSET_ANGLE);
     lcdPrintS(TEXT_ANGLE);
     lcdGotoXY(0, Y_OFFSET_ANGLE_VELOCITY);
