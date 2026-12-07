@@ -14,6 +14,8 @@
 #define Y_OFFSET_ANGLE 5
 #define Y_OFFSET_ANGLE_VELOCITY 10
 
+static double angle_velocity_buffer;
+static uint32_t angle_velocity_buffer_counter;
 static uint32_t modulo_buffer;
 static uint32_t counter;
 static char string_angle[CHANGING_SYMBOLS+1] = " 0000.0";
@@ -48,8 +50,14 @@ static bool update_display(char* string, char* string_buffer, int y_offset) {
 
 void update_display_drehgeber(double angle, double angle_velocity, uint64_t timer) {
     if ((timer % TICKS_PER_300_MILLI_SEC) < modulo_buffer) {
-        update_display_values(angle, angle_velocity);
+         // Neues Interval (alle 300ms)
+         update_display_values(angle, (angle_velocity_buffer / angle_velocity_buffer_counter));
+         angle_velocity_buffer = 0;
+         angle_velocity_buffer_counter = 0;
     }
+    angle_velocity_buffer += angle_velocity;
+    ++angle_velocity_buffer_counter;
+
     if (!update_display(string_angle, string_angle_buffer, Y_OFFSET_ANGLE)) {
         update_display(string_angle_velocity, string_angle_velocity_buffer, Y_OFFSET_ANGLE_VELOCITY);
     }
@@ -60,6 +68,8 @@ void update_display_drehgeber(double angle, double angle_velocity, uint64_t time
 void init_display_drehgeber() {
     modulo_buffer = 0;
     counter = 0;
+    angle_velocity_buffer = 0;
+    angle_velocity_buffer_counter = 0;
     lcdGotoXY(0, Y_OFFSET_ANGLE);
     lcdPrintS(TEXT_ANGLE);
     lcdGotoXY(0, Y_OFFSET_ANGLE_VELOCITY);

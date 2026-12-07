@@ -18,7 +18,7 @@ double update_angle_velocity(int phase_counter_value, uint64_t phase_counter_tim
     uint64_t delta_phase_counter_timestamp = phase_counter_timestamp - phase_counter_buffer_timestamp;
 
     double distance = delta_phase_counter_value * DEGREES_PER_EVENT;
-    double time = ((double) delta_phase_counter_timestamp / TICKS_PER_SEC); // mögliche Ursache fuer ungenauigkeit?
+    double time = ((double) delta_phase_counter_timestamp / TICKS_PER_SEC);
 
     if (time == 0) {
         return 0;
