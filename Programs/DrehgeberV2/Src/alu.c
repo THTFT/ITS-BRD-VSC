@@ -8,6 +8,7 @@
 
 static int phase_counter_buffer_value;
 static uint64_t phase_counter_buffer_timestamp;
+static 
 
 double update_angle(int phase_counter_value) {
     return (phase_counter_value * DEGREES_PER_EVENT);

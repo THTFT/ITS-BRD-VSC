@@ -56,15 +56,24 @@ void update_display_drehgeber(double angle, double angle_velocity, uint64_t time
          angle_velocity_buffer = 0;
          angle_velocity_buffer_counter = 0;
     }
+    /*
     // Nur bei neuer Winkelgeschwindigkeit ausführen
     if (timer != timer_buffer) {
       angle_velocity_buffer += angle_velocity;
       ++angle_velocity_buffer_counter;
       timer_buffer = timer;
     }
+    */
 
     if (!update_display(string_angle, string_angle_buffer, Y_OFFSET_ANGLE)) {
-        update_display(string_angle_velocity, string_angle_velocity_buffer, Y_OFFSET_ANGLE_VELOCITY);
+        if(!update_display(string_angle_velocity, string_angle_velocity_buffer, Y_OFFSET_ANGLE_VELOCITY)) {
+            // Nur bei neuer Winkelgeschwindigkeit ausführen und wenn es keine Display Änderung gegeben hat, da dann die Messwerte falsch sind
+            if (timer != timer_buffer) {
+                angle_velocity_buffer += angle_velocity;
+                ++angle_velocity_buffer_counter;
+                timer_buffer = timer;
+            }
+        }
     }
     modulo_buffer = (uint32_t)(timer % TICKS_PER_300_MILLI_SEC);
     ++counter;
