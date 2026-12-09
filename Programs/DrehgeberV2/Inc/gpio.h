@@ -46,7 +46,8 @@ uint32_t get_channel_b();
  ****************************************************************************************
  * @brief:  Gibt den aktuellen Wert des Buttons S6 zurück.
  *
- * @return: 0: Der Button wurde gedrückt oder 1: Der Button wurde nicht gedrückt.
+ * @return: 0: Der Button wurde gedrückt oder 1: Der Button wurde nicht
+ *gedrückt.
  ****************************************************************************************/
 uint32_t get_s6();
 

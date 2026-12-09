@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#define BSRR_CLEAR_OFFSET 16
+#define BSRR_CLEAR_OFFSET (16U)
 #define MASK_PIN_0 (0x1U)
 #define MASK_PIN_1 (0x1U << 1)
 #define MASK_PIN_5 (0x1U << 5)
@@ -20,9 +20,7 @@ static uint32_t channel_a;
 static uint32_t channel_b;
 static uint32_t s6; // NOLINT
 
-static void clear_leds() {
-   GPIOE->BSRR = MASK_CLEAR;
-}
+static void clear_leds() { GPIOE->BSRR = MASK_CLEAR; }
 
 uint32_t read_idr() {
    uint32_t idr = GPIOF->IDR;
@@ -41,9 +39,7 @@ uint32_t get_channel_b() { return channel_b; }
 
 uint32_t get_s6() { return s6; }
 
-void update_error_led() {
-   GPIOE->BSRR = MASK_PIN_5;
-}
+void update_error_led() { GPIOE->BSRR = MASK_PIN_5; }
 
 static void set_led_forwards() {
    GPIOE->BSRR = MASK_PIN_6 << BSRR_CLEAR_OFFSET;
@@ -68,7 +64,7 @@ static void set_led_phase_counter(int phase_counter) {
    GPIOD->BSRR = (uint32_t)(abs(phase_counter));
 }
 
-void set_leds(int event_value, int phase_counter_value) {
+void set_leds(int event_value, int phase_counter_value) { // NOLINT
    if (event_value != event_value_buffer) {
       set_led_event(event_value);
       event_value_buffer = event_value;

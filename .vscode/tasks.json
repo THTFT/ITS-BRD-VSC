@@ -93,9 +93,10 @@
             "options": {
                 "cwd": "${workspaceFolder}/Programs/DrehgeberV2",
                 "shell": {
-                    "executable": "/bin/bash",
+                    "executable": "cmd.exe",
                     "args": [
-                        "-c"
+                        "/d",
+                        "/c"
                     ]
                 }
             },

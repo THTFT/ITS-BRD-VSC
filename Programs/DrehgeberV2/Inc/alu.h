@@ -29,7 +29,8 @@ double update_angle(int phase_counter_value);
  *
  * @return: Die Winkelgeschwindigkeit in Grad/s.
  ****************************************************************************************/
-double update_angle_velocity(int phase_counter_value, uint64_t phase_counter_timestamp);
+double update_angle_velocity(int phase_counter_value,
+                             uint64_t phase_counter_timestamp);
 
 /*
  ****************************************************************************************

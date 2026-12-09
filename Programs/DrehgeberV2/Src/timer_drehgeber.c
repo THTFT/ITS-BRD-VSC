@@ -18,5 +18,3 @@ void init_timer_drehgeber() {
    time = 0;
    time_buffer = 0;
 }
-
-// uint32_t get_time_diff() { return time - time_buffer; }

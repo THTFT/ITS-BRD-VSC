@@ -11,8 +11,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-
-void update_display_drehgeber(double angle, double angle_velocity, uint64_t timer, uint64_t phase_counter_timer, int event_value);
+void update_display_drehgeber(double angle, double angle_velocity,
+                              uint64_t timer, uint64_t phase_counter_timer);
 
 /*
  ****************************************************************************************

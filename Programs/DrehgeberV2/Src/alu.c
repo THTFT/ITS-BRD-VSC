@@ -12,39 +12,43 @@ static int phase_counter_buffer_value;
 static uint64_t phase_counter_buffer_timestamp;
 
 double update_angle(int phase_counter_value) {
-    return (phase_counter_value * DEGREES_PER_EVENT);
+   return (phase_counter_value * DEGREES_PER_EVENT);
 }
 
-double update_angle_velocity(int phase_counter_value, uint64_t phase_counter_timestamp) {
-    int delta_phase_counter_value = phase_counter_value - phase_counter_buffer_value;
-    uint64_t delta_phase_counter_timestamp = phase_counter_timestamp - phase_counter_buffer_timestamp;
+double update_angle_velocity(int phase_counter_value,            // NOLINT
+                             uint64_t phase_counter_timestamp) { // NOLINT
+   int delta_phase_counter_value =
+       phase_counter_value - phase_counter_buffer_value;
+   uint64_t delta_phase_counter_timestamp =
+       phase_counter_timestamp - phase_counter_buffer_timestamp;
 
-    double distance = delta_phase_counter_value * DEGREES_PER_EVENT;
-    double time = ((double) delta_phase_counter_timestamp / TICKS_PER_SEC);
+   double distance = delta_phase_counter_value * DEGREES_PER_EVENT;
+   double time = ((double)delta_phase_counter_timestamp / TICKS_PER_SEC);
 
-    if (time == 0) {
-        return 0;
-    }
+   if (time == 0) {
+      return 0;
+   }
 
-    if ((get_timestamp() - phase_counter_timestamp) > TICKS_PER_THREE_SEC) {
-        return 0;
-    }
+   if ((get_timestamp() - phase_counter_timestamp) >
+       TICKS_PER_THREE_SEC) { // NOLINT
+      return 0;
+   }
 
-    // Damit die Berechnung nach 300ms Idle immer noch passt.
-    if (delta_phase_counter_value != 0) {
-        phase_counter_buffer_value = phase_counter_value;
-        phase_counter_buffer_timestamp = phase_counter_timestamp;
-    }
-    /* Sollte automatisch durchs runden passieren
-    if (delta_phase_counter_timestamp > ((uint64_t) TICKS_PER_THREE_SEC)) {
-        return 0;
-    }
-    */
+   // Damit die Berechnung nach 300ms Idle immer noch passt.
+   if (delta_phase_counter_value != 0) {
+      phase_counter_buffer_value = phase_counter_value;
+      phase_counter_buffer_timestamp = phase_counter_timestamp;
+   }
+   /* Sollte automatisch durchs runden passieren
+   if (delta_phase_counter_timestamp > ((uint64_t) TICKS_PER_THREE_SEC)) {
+       return 0;
+   }
+   */
 
-    return distance / time;
+   return distance / time;
 }
 
 void init_alu() {
-    phase_counter_buffer_value = 0;
-    phase_counter_buffer_timestamp = 0;
+   phase_counter_buffer_value = 0;
+   phase_counter_buffer_timestamp = 0;
 }

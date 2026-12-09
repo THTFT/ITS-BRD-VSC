@@ -12,10 +12,7 @@
 #include "LCD_Touch.h"
 #include "display_drehgeber.h"
 #include "init.h"
-#include "lcd.h"
-#include "stm32f4xx_hal.h"
 #include <stdint.h>
-#include <stdio.h>
 
 // Imports Drehgeber
 #include "alu.h"
@@ -38,10 +35,9 @@ static void init_drehgeber() {
 }
 
 static void toggle_d16() {
-   if(((GPIOE->IDR) & 0x1) != 1) {
-         GPIOE->BSRR = 1;
-      }
-   else {
+   if (((GPIOE->IDR) & 0x1) != 1) {
+      GPIOE->BSRR = 1;
+   } else {
       GPIOE->BSRR = (1 << 16); // NOLINT
    }
 }
@@ -58,9 +54,9 @@ int main(void) {
 
    // SUPERLOOP
    while (1) {
-      
+
       toggle_d16();
-      
+
       // Eingabe - einlesen der Sensoren
       uint32_t idr = read_idr();
       uint32_t timer = getTimeStamp();
@@ -86,13 +82,17 @@ int main(void) {
 
       // Berechnung der neuen Werte fuer die Aktoren
 
-      // Überprüfung 3s bewusst weggelassen: angle kann ruhig immer berechnet werden, die velocity sollte nach 3 Sekunden auf 0 gerundet werden bei der Ausgabe.
+      // Überprüfung 3s bewusst weggelassen: angle kann ruhig immer berechnet
+      // werden, die velocity sollte nach 3 Sekunden auf 0 gerundet werden bei
+      // der Ausgabe.
       double angle = update_angle(get_phase_counter_value());
-      double angle_velocity = update_angle_velocity(get_phase_counter_value(), get_phase_counter_timestamp());
-      
+      double angle_velocity = update_angle_velocity(
+          get_phase_counter_value(), get_phase_counter_timestamp());
+
       // Ausgabe - treiben der Aktoren
-      update_display_drehgeber(angle, angle_velocity, get_timestamp(), get_phase_counter_timestamp(), event_value);
-      
+      update_display_drehgeber(angle, angle_velocity, get_timestamp(),
+                               get_phase_counter_timestamp());
+
       set_leds(event_value, get_phase_counter_value());
    }
 }
