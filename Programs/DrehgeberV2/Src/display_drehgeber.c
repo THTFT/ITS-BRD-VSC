@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #define CHANGING_SYMBOLS 7
 #define TEXT_ANGLE "Winkel                :  0000.0     Grad"
@@ -14,8 +15,10 @@
 #define Y_OFFSET_ANGLE 5
 #define Y_OFFSET_ANGLE_VELOCITY 10
 
-static double angle_velocity_buffer;
-static uint32_t angle_velocity_buffer_counter;
+static bool skip_flag;
+static bool skip_flag_flag;
+static double angle_velocity_avg;
+static int angle_velocity_avg_counter;
 static uint32_t modulo_buffer;
 static uint32_t counter;
 static uint64_t timer_buffer;
@@ -38,8 +41,9 @@ static void update_display_values(double angle, double angle_velocity) {
     snprintf(string_angle_velocity, (CHANGING_SYMBOLS + 1), "% 07.1f", angle_velocity);
 }
 
+
 static bool update_display(char* string, char* string_buffer, int y_offset) {
-    uint32_t index = counter % CHANGING_SYMBOLS;
+    uint32_t index = counter % (CHANGING_SYMBOLS+1);
     if (string[index] != string_buffer[index]) {
         string_buffer[index] = string[index];
         lcdGotoXY((X_OFFSET+index), y_offset);
@@ -49,41 +53,45 @@ static bool update_display(char* string, char* string_buffer, int y_offset) {
     return false;
 }
 
-void update_display_drehgeber(double angle, double angle_velocity, uint64_t timer) {
+void update_display_drehgeber(double angle, double angle_velocity, uint64_t timer, uint64_t phase_counter_timer, int event_value) {
     if ((timer % TICKS_PER_300_MILLI_SEC) < modulo_buffer) {
-         // Neues Interval (alle 300ms)
-         update_display_values(angle, (angle_velocity_buffer / angle_velocity_buffer_counter));
-         angle_velocity_buffer = 0;
-         angle_velocity_buffer_counter = 0;
+        // Neues Interval (alle 300ms)
+        update_display_values(angle, (angle_velocity_avg / angle_velocity_avg_counter));
+        angle_velocity_avg = 0;
+        angle_velocity_avg_counter = 0;
+        skip_flag = true;
+        skip_flag_flag = true;
     }
-    /*
-    // Nur bei neuer Winkelgeschwindigkeit ausführen
-    if (timer != timer_buffer) {
-      angle_velocity_buffer += angle_velocity;
-      ++angle_velocity_buffer_counter;
-      timer_buffer = timer;
-    }
-    */
 
-    if (!update_display(string_angle, string_angle_buffer, Y_OFFSET_ANGLE)) {
-        if(!update_display(string_angle_velocity, string_angle_velocity_buffer, Y_OFFSET_ANGLE_VELOCITY)) {
-            // Nur bei neuer Winkelgeschwindigkeit ausführen und wenn es keine Display Änderung gegeben hat, da dann die Messwerte falsch sind
-            if (timer != timer_buffer) {
-                angle_velocity_buffer += angle_velocity;
-                ++angle_velocity_buffer_counter;
-                timer_buffer = timer;
-            }
-        }
+    if ((!update_display(string_angle, string_angle_buffer, Y_OFFSET_ANGLE))) {
+        update_display(string_angle_velocity, string_angle_velocity_buffer, Y_OFFSET_ANGLE_VELOCITY);
     }
-    modulo_buffer = (uint32_t)(timer % TICKS_PER_300_MILLI_SEC);
+
+    if ((strcmp(string_angle, string_angle_buffer) == 0) && (strcmp(string_angle_velocity, string_angle_velocity_buffer) == 0)) {
+        skip_flag_flag = false;
+    }
+
     ++counter;
+    modulo_buffer = (uint32_t)(timer % TICKS_PER_300_MILLI_SEC);
+
+    // Nur bei neuer Winkelgeschwindigkeit ausführen
+    if ((phase_counter_timer != timer_buffer) && (!skip_flag)) {
+      angle_velocity_avg += angle_velocity;
+      ++angle_velocity_avg_counter;
+      timer_buffer = phase_counter_timer;
+    }
+    else if (!skip_flag_flag) {
+        skip_flag = false;
+    }
+
 }
 
 void init_display_drehgeber() {
-    modulo_buffer = 0;
+    skip_flag = true;
+    skip_flag_flag = true;
     counter = 0;
-    angle_velocity_buffer = 0;
-    angle_velocity_buffer_counter = 0;
+    modulo_buffer = 0;
+    angle_velocity_avg_counter = 0;
     timer_buffer = 0;
     lcdGotoXY(0, Y_OFFSET_ANGLE);
     lcdPrintS(TEXT_ANGLE);

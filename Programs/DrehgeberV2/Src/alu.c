@@ -1,3 +1,5 @@
+#include "alu.h"
+#include "timer_drehgeber.h"
 #include <stdint.h>
 
 #define DEGREES_PER_EVENT (0.3)
@@ -8,7 +10,6 @@
 
 static int phase_counter_buffer_value;
 static uint64_t phase_counter_buffer_timestamp;
-static 
 
 double update_angle(int phase_counter_value) {
     return (phase_counter_value * DEGREES_PER_EVENT);
@@ -24,6 +25,11 @@ double update_angle_velocity(int phase_counter_value, uint64_t phase_counter_tim
     if (time == 0) {
         return 0;
     }
+
+    if ((get_timestamp() - phase_counter_timestamp) > TICKS_PER_THREE_SEC) {
+        return 0;
+    }
+
     // Damit die Berechnung nach 300ms Idle immer noch passt.
     if (delta_phase_counter_value != 0) {
         phase_counter_buffer_value = phase_counter_value;

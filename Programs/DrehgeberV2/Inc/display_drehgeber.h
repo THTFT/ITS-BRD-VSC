@@ -12,7 +12,7 @@
 #include <stdint.h>
 
 
-void update_display_drehgeber(double angle, double angle_velocity, uint64_t timer);
+void update_display_drehgeber(double angle, double angle_velocity, uint64_t timer, uint64_t phase_counter_timer, int event_value);
 
 /*
  ****************************************************************************************

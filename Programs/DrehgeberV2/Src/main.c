@@ -91,7 +91,8 @@ int main(void) {
       double angle_velocity = update_angle_velocity(get_phase_counter_value(), get_phase_counter_timestamp());
       
       // Ausgabe - treiben der Aktoren
-      update_display_drehgeber(angle, angle_velocity, get_phase_counter_timestamp());
+      update_display_drehgeber(angle, angle_velocity, get_timestamp(), get_phase_counter_timestamp(), event_value);
+      
       set_leds(event_value, get_phase_counter_value());
    }
 }
