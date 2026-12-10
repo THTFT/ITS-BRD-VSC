@@ -18,7 +18,7 @@ static int event_value_buffer;
 static int phase_counter_value_buffer;
 static uint32_t channel_a;
 static uint32_t channel_b;
-static uint32_t s6; // NOLINT
+static uint32_t s6; // NOLINT (readability-identifier-length)
 
 static void clear_leds() {
    GPIOE->BSRR = MASK_CLEAR;
@@ -34,7 +34,7 @@ uint32_t read_idr() {
 void update_inputs(uint32_t idr) {
    channel_a = idr & MASK_PIN_0;
    channel_b = ((idr & MASK_PIN_1) >> 1);
-   s6 = ((idr & MASK_PIN_6) >> 6); // NOLINT
+   s6 = ((idr & MASK_PIN_6) >> 6); // NOLINT (readability-magic-numbers)
 }
 
 uint32_t get_channel_a() { return channel_a; }
@@ -68,7 +68,7 @@ static void set_led_phase_counter(int phase_counter) {
    GPIOD->BSRR = (uint32_t)abs(phase_counter);
 }
 
-void set_leds(int event_value, int phase_counter_value) { // NOLINT
+void set_leds(int event_value, int phase_counter_value) { // NOLINT (bugprone-easily-swappable-parameters)
    if (event_value != event_value_buffer) {
       set_led_event(event_value);
       event_value_buffer = event_value;
