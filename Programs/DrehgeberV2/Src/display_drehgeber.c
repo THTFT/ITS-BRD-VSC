@@ -11,8 +11,8 @@
 #define TEXT_ANGLE "Winkel                :  0000.0     Grad"
 #define TEXT_ANGLE_VELOCITY "Winkelgeschwindigkeit :  0000.0     Grad/s"
 #define TICKS_PER_MICRO_SEC (90)
-#define TICKS_PER_MILLI_SEC (TICKS_PER_MICRO_SEC * 1000)
-#define TICKS_PER_300_MILLI_SEC (TICKS_PER_MILLI_SEC * 300)
+#define TICKS_PER_MILLI_SEC (TICKS_PER_MICRO_SEC * 1000ULL)
+#define TICKS_PER_300_MILLI_SEC (TICKS_PER_MILLI_SEC * 300ULL)
 #define X_OFFSET 24
 #define Y_OFFSET_ANGLE 5
 #define Y_OFFSET_ANGLE_VELOCITY 10
@@ -35,7 +35,7 @@ static void init_string(char *string) {
    }
 }
 
-static void array_copy(char *string_old, char *string_new) { // NOLINT
+static void array_copy(char *string_old, char *string_new) {
    for (int i = 0; i < CHANGING_SYMBOLS; ++i) {
       string_old[i] = string_new[i];
    }
@@ -62,9 +62,9 @@ static bool update_display(char *string, char *string_buffer, int y_offset) {
    return false;
 }
 
-void update_display_drehgeber(double angle, double angle_velocity,
+void update_display_drehgeber(double angle, double angle_velocity, // NOLINT (bugprone-easily-swappable-parameters)
                               uint64_t timer, uint64_t phase_counter_timer) {
-   if ((timer % TICKS_PER_300_MILLI_SEC) < modulo_buffer) { // NOLINT
+   if ((timer % TICKS_PER_300_MILLI_SEC) < modulo_buffer) {
       // Neues Interval (alle 300ms)
       update_display_values(angle,
                             (angle_velocity_avg / angle_velocity_avg_counter));
