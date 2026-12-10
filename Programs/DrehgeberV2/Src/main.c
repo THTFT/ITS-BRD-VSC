@@ -21,17 +21,21 @@
 #include "timer.h"
 #include "timer_drehgeber.h"
 
+static int event_value;
+
 static void init_drehgeber() {
    // Initiale Messung am Anfang
-   uint32_t idr = read_idr();
+   initTimer();
    init_fsm();
    init_gpio();
    init_timer_drehgeber();
    init_alu();
    init_display_drehgeber();
-
+   uint32_t idr = read_idr();
    update_inputs(idr);
    update_phase();
+   init_phase_buffer();
+   event_value = update_event();
 }
 
 static void toggle_d16() {
@@ -47,7 +51,6 @@ int main(void) {
    initITSboard();
    GUI_init(DEFAULT_BRIGHTNESS);
    TP_Init(false);
-   initTimer();
 
    // Initialisierung des Drehgebers
    init_drehgeber();
@@ -62,17 +65,15 @@ int main(void) {
       uint32_t timer = getTimeStamp();
 
       // Update der Zustände
-      if (!get_s6()) {
+      update_inputs(idr);
+      if (get_s6() == 0) {
          init_drehgeber();
          continue; // Zeitmanagement evtl. fatal ab hier.
       }
 
       update_timer_drehgeber(timer);
-      update_inputs(idr);
 
       update_phase();
-      int event_value = update_event();
-      update_phase_counter(event_value);
 
       // Fehlerüberprüfung
       if (event_value == EVENT_ERROR) {
@@ -80,11 +81,11 @@ int main(void) {
          continue;
       }
 
-      // Berechnung der neuen Werte fuer die Aktoren
+      event_value = update_event();
 
-      // Überprüfung 3s bewusst weggelassen: angle kann ruhig immer berechnet
-      // werden, die velocity sollte nach 3 Sekunden auf 0 gerundet werden bei
-      // der Ausgabe.
+      update_phase_counter(event_value);
+
+      // Berechnung der neuen Werte fuer die Aktoren
       double angle = update_angle(get_phase_counter_value());
       double angle_velocity = update_angle_velocity(
           get_phase_counter_value(), get_phase_counter_timestamp());

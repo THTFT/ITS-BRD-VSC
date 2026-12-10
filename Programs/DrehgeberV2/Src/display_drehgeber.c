@@ -102,6 +102,7 @@ void init_display_drehgeber() {
    skip_flag_flag = true;
    counter = 0;
    modulo_buffer = 0;
+   angle_velocity_avg = 0;
    angle_velocity_avg_counter = 0;
    timer_buffer = 0;
    init_string(string_angle_buffer);

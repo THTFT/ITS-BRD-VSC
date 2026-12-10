@@ -20,7 +20,11 @@ static uint32_t channel_a;
 static uint32_t channel_b;
 static uint32_t s6; // NOLINT
 
-static void clear_leds() { GPIOE->BSRR = MASK_CLEAR; }
+static void clear_leds() {
+   GPIOE->BSRR = MASK_CLEAR;
+   GPIOD->BSRR = MASK_CLEAR_BSRR;
+
+}
 
 uint32_t read_idr() {
    uint32_t idr = GPIOF->IDR;

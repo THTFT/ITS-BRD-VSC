@@ -48,3 +48,7 @@ void init_fsm() {
    event_now = (value_ddc){IDLE, 0};
    phase_counter = (value_ddc){0, 0};
 }
+
+void init_phase_buffer() {
+   phase_buffer = phase;
+}

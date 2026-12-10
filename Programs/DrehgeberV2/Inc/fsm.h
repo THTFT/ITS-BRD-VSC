@@ -68,4 +68,6 @@ uint64_t get_phase_counter_timestamp();
  ****************************************************************************************/
 void init_fsm();
 
+void init_phase_buffer();
+
 #endif
