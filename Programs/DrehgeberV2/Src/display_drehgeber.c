@@ -62,7 +62,7 @@ static bool update_display(char *string, char *string_buffer, int y_offset) {
    return false;
 }
 
-void update_display_drehgeber(double angle, double angle_velocity, // NOLINT
+void update_display_drehgeber(double angle, double angle_velocity,
                               uint64_t timer, uint64_t phase_counter_timer) {
    if ((timer % TICKS_PER_300_MILLI_SEC) < modulo_buffer) { // NOLINT
       // Neues Interval (alle 300ms)

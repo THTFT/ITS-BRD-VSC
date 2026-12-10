@@ -1,6 +1,6 @@
 #include "gpio.h"
 #include "fsm.h"
-#include "stm32f4xx_hal.h"
+#include "stm32f429xx.h"
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -65,7 +65,7 @@ static void set_led_event(int event) {
 
 static void set_led_phase_counter(int phase_counter) {
    GPIOD->BSRR = MASK_CLEAR_BSRR;
-   GPIOD->BSRR = (uint32_t)(abs(phase_counter));
+   GPIOD->BSRR = (uint32_t)abs(phase_counter);
 }
 
 void set_leds(int event_value, int phase_counter_value) { // NOLINT

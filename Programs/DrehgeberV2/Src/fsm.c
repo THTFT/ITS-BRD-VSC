@@ -19,17 +19,17 @@ static const int PHASE_LOOKUP[][2] = {{PHASE_A, PHASE_D}, {PHASE_B, PHASE_C}};
 static const int EVENT_LOOKUP[][4] = {{IDLE, FORWARDS, EVENT_ERROR, BACKWARDS},
                                       {BACKWARDS, IDLE, FORWARDS, EVENT_ERROR},
                                       {EVENT_ERROR, BACKWARDS, IDLE, FORWARDS},
-                                      {FORWARDS, EVENT_ERROR, BACKWARDS, IDLE}};
+                                      {FORWARDS, EVENT_ERROR, BACKWARDS, IDLE},};
 
 void update_phase() {
    phase_buffer = phase;
    phase = (value_ddc){PHASE_LOOKUP[get_channel_a()][get_channel_b()],
-                       get_timestamp()};
+                       get_timestamp(),};
 }
 
 int update_event() {
    event_now = (value_ddc){EVENT_LOOKUP[phase_buffer.value][phase.value],
-                           get_timestamp()};
+                           get_timestamp(),};
    return event_now.value;
 }
 
