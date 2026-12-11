@@ -8,8 +8,11 @@
         },
         "Programs/DrehgeberV2/DrehgeberV2": {
             "activeTargetType": "ITSboard"
+        },
+        "Programs/Bitmap/Bitmap": {
+            "activeTargetType": "ITSboard"
         }
     },
-    "activeSolution": "../Programs/DrehgeberV2/DrehgeberV2.csolution.yml",
+    "activeSolution": "../Programs/Bitmap/Bitmap.csolution.yml",
     "activeTarget": "ITSboard"
 }
